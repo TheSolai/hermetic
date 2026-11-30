@@ -144,6 +144,10 @@ INSTALLED="$HOME/Applications/HERMETIC.app"
 STAGED="$HOME/Applications/.HERMETIC.app.new"
 OLD="$HOME/Applications/.HERMETIC.app.old"
 
+# Not every Mac has an Applications folder in its home directory, and a
+# first-time install is exactly when it would be missing.
+mkdir -p "$HOME/Applications"
+
 rm -rf "$STAGED"
 cp -R "$BUNDLE" "$STAGED"
 codesign --force --deep --sign - "$STAGED" 2>/dev/null || true
@@ -153,13 +157,14 @@ if [ -d "$INSTALLED" ]; then
   mv "$INSTALLED" "$OLD"
 fi
 mv "$STAGED" "$INSTALLED"
-# The old bundle goes to the trash rather than being unlinked: it may still
-# be running.
+# The old bundle was moved aside, so the app that might still be running keeps
+# its own files. Once it is gone, the copy is removed.
 if [ -d "$OLD" ]; then
-  "$HOME/.minimax/bin/mavis-trash" -- "$OLD" >/dev/null 2>&1 || rm -rf "$OLD"
+  rm -rf "$OLD"
 fi
 
 DESKTOP="$HOME/Desktop/HERMETIC.command"
+mkdir -p "$HOME/Desktop"
 cat > "$DESKTOP" <<DESKCMD
 #!/bin/sh
 # HERMETIC

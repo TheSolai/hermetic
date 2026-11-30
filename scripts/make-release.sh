@@ -26,7 +26,11 @@ die()  { printf '\033[1;31mxx\033[0m %s\n' "$1" >&2; exit 1; }
 cd "$ROOT"
 
 say "building the binaries"
-cargo build --release
+# Rust bakes the build directory into the binary, which would put one
+# machine's home directory in a file that is sold and downloaded. Remap it.
+HERMETIC_BUILD_MANIFEST_DIR="/hermetic/crates/hermetic-core" \
+RUSTFLAGS="--remap-path-prefix=$ROOT=/hermetic --remap-path-prefix=$HOME=/home" \
+  cargo build --release
 
 [ -x "$ROOT/target/release/hermetic" ] || die "target/release/hermetic is missing"
 [ -x "$ROOT/target/release/hermetic-shim" ] || die "target/release/hermetic-shim is missing"
@@ -46,12 +50,21 @@ rm -rf "$OUT/engine/.venv" "$OUT/engine/bridge/__pycache__" "$OUT/engine/bridge/
 find "$OUT" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
 find "$OUT" -name '*.pyc' -delete 2>/dev/null || true
 
+# The screenshot tool names one machine, so it does not go in a download.
+rm -f "$OUT/scripts/anonymise-screenshots.py"
+# INSTALL.md is this file, renamed.
+rm -f "$OUT/scripts/INSTALL-FROM-ARCHIVE.md"
+
+# Readable, and executable where it should be.
+find "$OUT" -type f -exec chmod 644 {} +
+for s in "$OUT"/scripts/*.sh; do chmod +x "$s"; done
+
 # The binaries, stripped: smaller, and nothing to learn from the symbols.
 cp "$ROOT/target/release/hermetic" "$OUT/bin/hermetic"
 cp "$ROOT/target/release/hermetic-shim" "$OUT/bin/hermetic-shim"
 strip "$OUT/bin/hermetic" 2>/dev/null || true
 strip "$OUT/bin/hermetic-shim" 2>/dev/null || true
-chmod +x "$OUT/bin/hermetic" "$OUT/bin/hermetic-shim"
+chmod +x "$OUT/install.sh" "$OUT/bin/hermetic" "$OUT/bin/hermetic-shim"
 
 cp "$ROOT/scripts/INSTALL-FROM-ARCHIVE.md" "$OUT/INSTALL.md"
 

@@ -112,7 +112,7 @@ impl Config {
 /// first: a binary that has been copied somewhere else must not look for
 /// its engine on somebody else's disk.
 pub fn repo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
+    Path::new(env!("HERMETIC_BUILD_MANIFEST_DIR"))
         .parent()
         .and_then(|p| p.parent())
         .map(|p| p.to_path_buf())
@@ -129,6 +129,8 @@ fn engine_dir_beside_the_binary() -> Option<PathBuf> {
     let dir = exe.parent()?;
     let candidates = [
         Some(dir.join("engine")),
+        // The release archive: bin/ next to engine/
+        dir.parent().map(|p| p.join("engine")),
         // Inside an app bundle: Contents/MacOS/../Resources/engine
         dir.parent()
             .map(|p| p.join("Resources").join("engine")),

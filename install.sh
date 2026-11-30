@@ -95,5 +95,5 @@ echo "  shortcut:  ~/Desktop/HERMETIC.command"
 echo "  run now:   ~/Applications/HERMETIC.app/Contents/MacOS/hermetic"
 echo
 echo "  Type a model name at the prompt, or click one in the panel."
-echo "  `ollama run qwen3:8b` works too: the adapter is bound before the"
+echo "  \`ollama run qwen3:8b\` works too: the adapter is bound before the"
 echo "  model is loaded."
