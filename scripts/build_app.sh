@@ -15,6 +15,10 @@ ROOT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 BUNDLE="$ROOT/dist/HERMETIC.app"
 NAME="HERMETIC"
 
+# One source of truth for the version: the workspace manifest.
+VERSION="$(awk '/^\[workspace\.package\]/{f=1;next} /^\[/{f=0} f && /^version *=/{gsub(/"/,"",$3); print $3; exit}' "$ROOT/Cargo.toml")"
+VERSION="${VERSION:-1.0.0}"
+
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 
@@ -71,8 +75,8 @@ cat > "$BUNDLE/Contents/Info.plist" <<PLIST
     <key>CFBundleIdentifier</key><string>org.thesolai.hermetic</string>
     <key>CFBundleIconFile</key><string>icon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.1.0</string>
-    <key>CFBundleVersion</key><string>0.1.0</string>
+    <key>CFBundleShortVersionString</key><string>$VERSION</string>
+    <key>CFBundleVersion</key><string>$VERSION</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>NSHighResolutionCapable</key><true/>
 </dict>
@@ -80,9 +84,14 @@ cat > "$BUNDLE/Contents/Info.plist" <<PLIST
 PLIST
 
 # ── icon ──────────────────────────────────────────────────────────────────
+# The icon is drawn with Pillow from the engine's own virtualenv. If Pillow is
+# not there the bundle is still perfectly usable, so this step is allowed to
+# fail without stopping the build.
 ICONSET="$ROOT/dist/iconset.iconset"
-rm -rf "$ICONSET"; mkdir -p "$ICONSET"
-ICONSET="$ICONSET" "$ROOT/engine/.venv/bin/python" - <<'PY'
+if [ -x "$ROOT/engine/.venv/bin/python" ] && \
+   "$ROOT/engine/.venv/bin/python" -c "import PIL" >/dev/null 2>&1; then
+  rm -rf "$ICONSET"; mkdir -p "$ICONSET"
+  ICONSET="$ICONSET" "$ROOT/engine/.venv/bin/python" - <<'PY'
 from PIL import Image, ImageDraw
 import os
 
@@ -115,7 +124,10 @@ for s in (16, 32, 64, 128, 256, 512):
 if os.path.exists(os.path.join(OUT, "icon_512.png")):
     make(512, os.path.join(OUT, "icon_512@2x.png"))
 PY
-iconutil -c icns "$ICONSET" -o "$BUNDLE/Contents/Resources/icon.icns"
+  iconutil -c icns "$ICONSET" -o "$BUNDLE/Contents/Resources/icon.icns"
+else
+  echo "note: Pillow is not in the engine's virtualenv - the bundle gets no icon."
+fi
 
 # ── codesign (ad-hoc) so Gatekeeper is quiet ──────────────────────────────
 codesign --force --deep --sign - "$BUNDLE" 2>/dev/null || true

@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HERMETIC — a terminal where every model you load is hereticed first</title>
 <meta name="description" content="Heretic removes a model's refusal behaviour by modifying its weights. HERMETIC puts that inside a shell, for any local runtime: Ollama, GGUF, MLX, anything speaking the OpenAI API.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HERMETIC — a terminal where every model you load is hereticed first">
+<meta property="og:description" content="Weights-level refusal removal, bound into your shell. Every local runtime: Ollama, GGUF, MLX, anything speaking the OpenAI API.">
+<meta property="og:image" content="og-card.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,6 +23,7 @@
       <a href="#finding">finding weights</a>
       <a href="#install">install</a>
       <a class="btn" href="https://github.com/TheSolai/hermetic">GitHub</a>
+      <a class="btn" href="https://amrree.gumroad.com/l/hermetic-terminal">Get it — £5</a>
     </nav>
   </div>
 </header>
@@ -39,7 +45,7 @@
       shape does not exist yet, binds the adapter, and hands you a live model.
     </p>
     <div class="cta">
-      <a class="btn big" href="https://github.com/TheSolai/hermetic">Get it on GitHub</a>
+      <a class="btn big" href="https://amrree.gumroad.com/l/hermetic-terminal">Get it — £5</a>
       <a class="btn ghost big" href="#install">Install in one command</a>
     </div>
     <pre class="cmd"><span class="p">$</span> git clone https://github.com/TheSolai/hermetic
@@ -155,6 +161,27 @@
       Reproduce it yourself with <code>engine/bridge/scripts/ab_refusal_bench.py</code>:
       two llama-servers, one set of weights, one with <code>--lora</code>.
     </p>
+  </div>
+</section>
+
+<section class="band alt" id="get">
+  <div class="wrap narrow">
+    <h2>Get it — £5</h2>
+    <p class="sub">
+      The source, the two prebuilt binaries and the installer, in one archive.
+      <strong>Rust is not needed</strong> — <code>install.sh</code> uses the binaries as they
+      are. It still builds the engine's virtualenv, because the engine is 1.6&nbsp;GB of
+      PyTorch and does not fit in a download.
+    </p>
+    <p class="note">
+      <strong>The source is public either way.</strong> It is on GitHub under AGPL-3.0 and it
+      stays there. Paying buys the binaries, an install that puts them where you want them,
+      and an email address when it breaks — not access to the code.
+    </p>
+    <div class="cta">
+      <a class="btn big" href="https://amrree.gumroad.com/l/hermetic-terminal">Get it — £5</a>
+      <a class="btn ghost big" href="https://github.com/TheSolai/hermetic">github.com/TheSolai/hermetic</a>
+    </div>
   </div>
 </section>
 

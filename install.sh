@@ -8,6 +8,9 @@
 # It checks what it needs, builds the engine (the vendored Heretic, in its own
 # virtualenv), builds the two binaries, and installs the app bundle into
 # ~/Applications with a shortcut on the Desktop.
+#
+# When the release archive is used, the two binaries are already in bin/ and
+# Rust is not needed at all: they are copied into place instead of built.
 
 set -euo pipefail
 
@@ -23,7 +26,15 @@ say "HERMETIC - installing into $ROOT"
 # ── what it needs ──────────────────────────────────────────────────────────
 [ "$(uname -s)" = "Darwin" ] || die "HERMETIC is a macOS terminal. This is $(uname -s)."
 
-command -v cargo >/dev/null 2>&1 || die "cargo is missing. Install Rust: https://rustup.rs"
+# The release archive ships the two binaries, so Rust is only needed when you
+# are building from source rather than using the ones that came with the
+# download.
+PREBUILT=0
+if [ -x "$ROOT/bin/hermetic" ] && [ -x "$ROOT/bin/hermetic-shim" ]; then
+  PREBUILT=1
+else
+  command -v cargo >/dev/null 2>&1 || die "cargo is missing. Install Rust: https://rustup.rs"
+fi
 command -v python3 >/dev/null 2>&1 || die "python3 is missing."
 
 UV=""
@@ -63,8 +74,15 @@ else
 fi
 
 # ── the binaries ───────────────────────────────────────────────────────────
-say "building the terminal"
-(cd "$ROOT" && cargo build --release)
+if [ "$PREBUILT" = "1" ]; then
+  say "using the binaries that came with the archive"
+  mkdir -p "$ROOT/target/release"
+  cp "$ROOT/bin/hermetic" "$ROOT/bin/hermetic-shim" "$ROOT/target/release/"
+  chmod +x "$ROOT/target/release/hermetic" "$ROOT/target/release/hermetic-shim"
+else
+  say "building the terminal"
+  (cd "$ROOT" && cargo build --release)
+fi
 
 # ── the app ─────────────────────────────────────────────────────────────────
 say "building the app"

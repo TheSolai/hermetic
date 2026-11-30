@@ -14,7 +14,7 @@ runtime, not just one:
 ![HERMETIC with a model loaded](docs/loaded.png)
 
 ```
-amre@Annmaries-MacBook-Pro ~ % ollama run qwen2.5:0.5b
+hermetic ~ % ollama run qwen2.5:0.5b
 
   HERMETIC · resolving the model and binding its adapter
   model     qwen2.5:0.5b
@@ -33,6 +33,30 @@ The panel on the left lists everything it can find - Ollama's store, GGUF
 files on disk, MLX models, the hub - and a click loads it:
 
 ![The model panel](docs/panel.png)
+
+## Get it
+
+**£5** — the source, the built binaries and the installer, in one archive:
+
+**[amrree.gumroad.com/l/hermetic-terminal](https://amrree.gumroad.com/l/hermetic-terminal)**
+
+```bash
+tar xzf HERMETIC-1.0.0-macos-arm64.tar.gz
+cd hermetic
+./install.sh
+```
+
+The archive carries the source and two prebuilt binaries, so **Rust is not
+needed** — `install.sh` uses the binaries as they are. It still builds the
+engine's virtualenv, because the engine is 1.6 GB of PyTorch and does not fit
+in a download.
+
+**The source is public either way.** It is on GitHub under AGPL-3.0 and it
+stays there. Paying buys the binaries, an install that puts them where you
+want them, and an email address when it breaks — not access to the code.
+
+If you would rather build it yourself, clone it and read on. The rest of this
+README is the manual.
 
 ## Install
 
@@ -370,6 +394,19 @@ is usually there before you ask for it.
 | `F1` | Show or hide the side panel. |
 | `Ctrl-\` | Quit the terminal. |
 | the mouse | Click a tab, click **NEW**, click a model to open it in a tab (`Alt`-click for a window of its own), scroll the list. |
+
+## What is vendored
+
+| | |
+|---|---|
+| **Heretic** | [p-e-w/heretic](https://github.com/p-e-w/heretic) — AGPL-3.0, vendored under `engine/heretic/` and run **unmodified**. |
+| **llama.cpp** | the GGUF conversion scripts, under `engine/llamacpp/`. |
+| **the terminal** | the Rust crates in `crates/` — this repository's own work. |
+
+The engine is not modified: the bridge only uses Heretic's own extension
+points, and every scorer, every modifier, every shipped profile, the plugin
+system and the `reproduce.json` machinery keep working untouched. See
+[How it fits together](#how-it-fits-together) for the wiring.
 
 ## Licence
 

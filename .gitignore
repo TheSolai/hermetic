@@ -15,5 +15,9 @@ checkpoints/
 # App bundles and icons
 /dist/
 
+# A one-off tool: it names one machine so it can take that name out of the
+# screenshots, so it does not belong in a public repository.
+scripts/anonymise-screenshots.py
+
 # macOS
 .DS_Store

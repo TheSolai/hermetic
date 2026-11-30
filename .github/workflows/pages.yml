@@ -1,0 +1,57 @@
+name: Deploy the HERMETIC site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/img
+          cp site/index.html _site/index.html
+          cp site/style.css _site/style.css
+          cp site/img/*.png _site/img/
+          # The site's copies of the screenshots are the same files; the ones
+          # in docs/ are the originals the cover is built from.
+          cp docs/loaded.png _site/img/loaded.png
+          cp docs/panel.png _site/img/panel.png
+
+      - name: Build the social card
+        run: |
+          if [ -f _site/img/cover.png ]; then
+            cp _site/img/cover.png _site/og-card.png
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
