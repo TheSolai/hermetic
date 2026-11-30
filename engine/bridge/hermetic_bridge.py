@@ -26,11 +26,11 @@ every shipped profile, the plugin system, the reproduce.json machinery and the
 Grimoire.
 
 Usage:
-    python -m heretical_bridge [heretic CLI args...]
+    python -m hermetic_bridge [heretic CLI args...]
 
 Channel selection (either or both):
-    HERETICAL_CHANNEL_FILE=/path/events.ndjson    append NDJSON events to a file
-    HERMETIC_CHANNEL_SOCKET=/path/heretical.sock     connect to a unix socket (client
+    HERMETIC_CHANNEL_FILE=/path/events.ndjson    append NDJSON events to a file
+    HERMETIC_CHANNEL_SOCKET=/path/hermetic.sock     connect to a unix socket (client
                                                listens; bridge connects & retries)
 """
 
@@ -752,10 +752,10 @@ def _install_trust_seam() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(add_help=False)
-    # Both spellings are accepted: the client may use the "hermetic" prefix
-    # (the engine's own name) or the "heretical" one. The first spelling of
-    # each pair wins and the attribute is the same either way, so the two
-    # sides can never disagree about the name of a flag.
+    # Both spellings are accepted: "--hermetic-*" is canonical, and the older
+    # "--heretical-*" is still accepted so a pinned client keeps working. The
+    # first spelling of each pair wins and the attribute is the same either
+    # way, so the two sides can never disagree about the name of a flag.
     parser.add_argument(
         "--hermetic-events-file",
         "--heretical-events-file",
@@ -794,10 +794,10 @@ def main() -> int:
     CHANNEL = Channel(
         file_path=known.events_file
         or os.environ.get("HERMETIC_CHANNEL_FILE")
-        or os.environ.get("HERETICAL_CHANNEL_FILE"),
+        or os.environ.get("HERMETIC_CHANNEL_FILE"),
         socket_path=known.socket_path
         or os.environ.get("HERMETIC_CHANNEL_SOCKET")
-        or os.environ.get("HERETICAL_CHANNEL_SOCKET"),
+        or os.environ.get("HERMETIC_CHANNEL_SOCKET"),
     )
 
     if known.label:

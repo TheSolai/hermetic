@@ -14,7 +14,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import heretical_bridge as hb  # noqa: E402
+import hermetic_bridge as hb  # noqa: E402
 
 
 class FakeTrial:

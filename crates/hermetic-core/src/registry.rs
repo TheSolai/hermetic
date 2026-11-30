@@ -276,7 +276,7 @@ impl Registry {
             .env("PYTHONPATH", bridge_dir)
             .env("PYTHONUNBUFFERED", "1")
             .arg("-m")
-            .arg("heretical_bridge")
+            .arg("hermetic_bridge")
             .arg("--model")
             .arg(donor)
             .arg("--model-action")
@@ -306,10 +306,10 @@ impl Registry {
         }
 
         if let Some(sock) = socket {
-            cmd.env("HERETICAL_CHANNEL_SOCKET", sock);
-            cmd.arg("--heretical-socket").arg(sock);
+            cmd.env("HERMETIC_CHANNEL_SOCKET", sock);
+            cmd.arg("--hermetic-socket").arg(sock);
         }
-        cmd.arg("--heretical-label").arg(label);
+        cmd.arg("--hermetic-label").arg(label);
 
         // The engine's own console goes to the terminal the user is looking
         // at, so the build is not a silent wait. Its errors are kept as well:

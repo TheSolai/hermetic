@@ -65,7 +65,7 @@ can tell two running builds apart. It is passed as `--hermetic-label`.
 ```json
 {"event": "serving", "ts": 1795748200.11, "model": "qwen2.5:0.5b",
  "tab": 2, "shape": "qwen2 · 24 layers · hidden 896 · ffn 4864",
- "adapter": "/Users/amre/.hermetic-ollama/adapters/qwen2-24-896-4864.gguf",
+ "adapter": "~/.hermetic/adapters/qwen2-24-896-4864.gguf",
  "endpoint": "http://127.0.0.1:58487"}
 ```
 

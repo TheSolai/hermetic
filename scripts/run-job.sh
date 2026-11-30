@@ -18,7 +18,7 @@ NAME="$1"; shift
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 JOBS="$ROOT/jobs"
-PLIST="$HOME/Library/LaunchAgents/com.dross.heretical.$NAME.plist"
+PLIST="$HOME/Library/LaunchAgents/com.dross.hermetic.$NAME.plist"
 
 mkdir -p "$JOBS" "$HOME/Library/LaunchAgents"
 rm -f "$JOBS/$NAME.done" "$JOBS/$NAME.log"
@@ -43,7 +43,7 @@ cat > "$PLIST" <<PLISTEOF
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.dross.heretical.$NAME</string>
+  <string>com.dross.hermetic.$NAME</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string>
@@ -62,8 +62,8 @@ cat > "$PLIST" <<PLISTEOF
 </plist>
 PLISTEOF
 
-launchctl bootout "gui/$(id -u)/com.dross.heretical.$NAME" 2>/dev/null
+launchctl bootout "gui/$(id -u)/com.dross.hermetic.$NAME" 2>/dev/null
 launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null \
   || launchctl load -w "$PLIST" 2>/dev/null
 
-echo "started: com.dross.heretical.$NAME"
+echo "started: com.dross.hermetic.$NAME"

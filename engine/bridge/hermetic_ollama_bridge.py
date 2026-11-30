@@ -26,11 +26,11 @@ every shipped profile, the plugin system, the reproduce.json machinery and the
 Grimoire.
 
 Usage:
-    python -m heretical_ollama_bridge [heretic CLI args...]
+    python -m hermetic_ollama_bridge [heretic CLI args...]
 
 Channel selection (either or both):
     HERETICAL_OLLAMA_CHANNEL_FILE=/path/events.ndjson    append NDJSON events to a file
-    HERETICAL_OLLAMA_CHANNEL_SOCKET=/path/heretical.sock connect to a unix socket (client
+    HERETICAL_OLLAMA_CHANNEL_SOCKET=/path/hermetic.sock connect to a unix socket (client
                                                           listens; bridge connects & retries)
 """
 

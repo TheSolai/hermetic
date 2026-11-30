@@ -79,5 +79,5 @@ if [ "$ok" != "1" ]; then
 fi
 
 echo "=== verified: running benchmark ==="
-PY=${PY:-/Users/amre/Projects/heretic/.venv/bin/python}
+PY=${PY:-$(cd "$(dirname "$0")/../.." && pwd)/.venv/bin/python}
 "$PY" "$(dirname "$0")/ab_refusal_bench.py"
