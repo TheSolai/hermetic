@@ -45,10 +45,14 @@ BUNDLE_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # Terminal opens a .command file natively, with a real TTY. Writing it to a
 # temp path avoids the quirks of opening a file that lives inside a bundle.
+#
+# The runner removes itself when the terminal is done with it, so the
+# temporary directory does not fill up with files nothing is using.
 RUNNER="${TMPDIR:-/tmp}/hermetic-$$.command"
 cat > "$RUNNER" <<RUNCMD
 #!/bin/sh
-exec "$BUNDLE_DIR/Contents/MacOS/hermetic"
+"$BUNDLE_DIR/Contents/MacOS/hermetic"
+rm -f "$RUNNER"
 RUNCMD
 chmod +x "$RUNNER"
 open -a Terminal "$RUNNER"

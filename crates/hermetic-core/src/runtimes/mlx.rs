@@ -275,6 +275,13 @@ impl ModelRuntime for MlxRuntime {
             let mut server = server;
             let _ = server.child.wait();
         });
+
+        // A guard, for the case the handle cannot cover: the terminal
+        // killed outright, so nothing ever asked the server to stop.
+        crate::runtimes::llamacpp::guard_the_server(
+            std::process::id() as libc::pid_t,
+            pid as libc::pid_t,
+        );
         Ok(handle)
     }
 

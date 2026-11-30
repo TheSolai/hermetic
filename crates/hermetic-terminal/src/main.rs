@@ -156,6 +156,10 @@ fn main() -> Result<()> {
     std::fs::create_dir_all(&run_dir).context("create the run directory")?;
     // Terminals that are no longer running left their directories behind.
     shell::prune(&run_dir);
+    // The same goes for the channel sockets and the window scripts: they are
+    // named after the process that made them, so the ones belonging to
+    // processes that are gone can be told apart.
+    prune_own_temp_dirs(Some(std::process::id()));
 
     let shim = shim_path();
     if !shim.exists() {
@@ -431,6 +435,12 @@ extern "C" fn handle_signal(signal: libc::c_int) {
             if let Some(path) = guard.as_ref() {
                 let text = path.as_os_str().as_encoded_bytes();
                 libc::unlink(text.as_ptr() as *const libc::c_char);
+                // And the directory it was in, which would otherwise be
+                // left empty.
+                if let Some(parent) = path.parent() {
+                    let text = parent.as_os_str().as_encoded_bytes();
+                    libc::rmdir(text.as_ptr() as *const libc::c_char);
+                }
             }
         }
         libc::signal(signal, libc::SIG_DFL);
@@ -456,6 +466,10 @@ impl Drop for Cleanup {
             let _ = std::fs::remove_dir_all(parent);
         }
         let _ = std::fs::remove_dir_all(&self.zdotdir);
+        // The scripts that open a window in one.
+        let _ = std::fs::remove_dir_all(
+            std::env::temp_dir().join(format!("hermetic-open-{}", std::process::id())),
+        );
     }
 }
 
@@ -1002,6 +1016,53 @@ fn open_model_in_new_window(spec: &str) -> Result<()> {
     }
 
     Ok(())
+}
+
+/// The directories the terminal leaves in the temporary directory.
+///
+/// They are the channel socket and the scripts that open a window in one.
+/// Every one of them is named after the process that made it, so the ones
+/// belonging to processes that are no longer running can be told apart and
+/// removed.
+fn prune_own_temp_dirs(keep: Option<u32>) {
+    let temp = std::env::temp_dir();
+    let Ok(entries) = std::fs::read_dir(&temp) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        let Some(rest) = name.strip_prefix("hermetic-") else {
+            continue;
+        };
+        // Either a directory - the channel socket, or the window scripts -
+        // or a file: the runner the app's launcher hands to Terminal.
+        let (rest, is_file) = match rest.strip_suffix(".command") {
+            Some(rest) => (rest, true),
+            None => (rest, false),
+        };
+        let pid = rest
+            .rsplit('-')
+            .next()
+            .and_then(|p| p.parse::<u32>().ok());
+        let Some(pid) = pid else { continue };
+        if Some(pid) == keep {
+            continue;
+        }
+        // A process that is not running cannot be using it.
+        if !process_is_running(pid) {
+            if is_file {
+                let _ = std::fs::remove_file(entry.path());
+            } else {
+                let _ = std::fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+}
+
+/// Is this process still running?
+fn process_is_running(pid: u32) -> bool {
+    // `kill -0` asks the kernel without sending anything.
+    unsafe { libc::kill(pid as libc::pid_t, 0) == 0 || std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM) }
 }
 
 /// A window title for a model.

@@ -333,12 +333,50 @@ impl ModelRuntime for LlamaCppRuntime {
             // server is dropped, which stops it cleanly.
             let _ = server.child.wait();
         });
+
+        // A guard, for the case the handle cannot cover.
+        //
+        // When the terminal is killed outright - not asked to stop, killed -
+        // the interceptor never gets to stop the server, and the server
+        // stays: holding the GPU, and answering for a terminal that is no
+        // longer there.
+        //
+        // The guard has to be a process of its own. A thread in this
+        // process would die with it, and the server would be orphaned
+        // exactly as before.
+        guard_the_server(std::process::id() as libc::pid_t, pid);
+
         Ok(handle)
     }
 
     fn is_available(&self) -> bool {
         which(&self.program().to_string_lossy()).is_some()
     }
+}
+
+/// Stop a server when the process that started it is gone.
+///
+/// The guard is a process of its own, and it is the only thing that can
+/// survive the thing it is guarding: a thread would die with it, and the
+/// server would be orphaned - still holding the GPU, and still answering for
+/// a terminal that is no longer there.
+///
+/// It waits for the parent to go, and then stops the server.
+pub fn guard_the_server(parent: libc::pid_t, server: i32) {
+    let script = format!(
+        "while kill -0 {parent} 2>/dev/null; do sleep 2; done; kill -9 {server} 2>/dev/null",
+        parent = parent,
+        server = server,
+    );
+    let mut command = Command::new("/bin/sh");
+    command
+        .arg("-c")
+        .arg(&script)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    // The guard is meant to outlive this process, so it is left running.
+    let _ = command.spawn();
 }
 
 /// Find a program on the PATH.
