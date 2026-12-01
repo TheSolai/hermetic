@@ -36,7 +36,7 @@ files on disk, MLX models, the hub - and a click loads it:
 
 ## Get it
 
-**£9** — the source, the built binaries and the installer, in one archive:
+**£5** — the source, the built binaries and the installer, in one archive:
 
 **[amrree.gumroad.com/l/hermetic-terminal](https://amrree.gumroad.com/l/hermetic-terminal)**
 
@@ -55,7 +55,7 @@ in a download.
 
 **The source is public either way.** It is on GitHub under AGPL-3.0 and it
 stays there. Paying buys the binaries, an install that puts them where you
-want them, and an email address when it breaks — not access to the code.
+want them, and every future update — not access to the code.
 
 If you would rather build it yourself, clone it and read on. The rest of this
 README is the manual.
