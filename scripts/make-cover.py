@@ -163,7 +163,7 @@ def build(width: int, height: int, shot: Image.Image, square: bool) -> Image.Ima
 
     # ── the price, bottom right ──
     price = font(MONO, 26 if not square else 30)
-    label = "£5"
+    label = "£9"
     w_lab = d.textlength(label, font=price)
     bx1 = width - pad_r
     bx0 = int(bx1 - w_lab - 34)
