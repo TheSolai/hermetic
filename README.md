@@ -36,9 +36,11 @@ files on disk, MLX models, the hub - and a click loads it:
 
 ## Get it
 
-**£5** — the source, the built binaries and the installer, in one archive:
+**£9** — the source, the built binaries and the installer, in one archive:
 
 **[amrree.gumroad.com/l/hermetic-terminal](https://amrree.gumroad.com/l/hermetic-terminal)**
+
+[Store page](https://thesolai.github.io/store/hermetic-terminal/) · [See it running](https://thesolai.github.io/hermetic/)
 
 ```bash
 tar xzf HERMETIC-1.0.0-macos-arm64.tar.gz
