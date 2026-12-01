@@ -58,6 +58,18 @@ h2{font-size:clamp(24px,3vw,34px);margin:0 0 14px;letter-spacing:-.01em}
 .shots{padding:60px 0;border-top:1px solid var(--line)}
 .shots img{width:100%;display:block;margin-top:34px;border-radius:12px;border:1px solid var(--line)}
 
+.media{margin-top:30px}
+.media .hero-video{
+  width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#0b0f16;
+}
+.media img.loop{
+  width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#0b0f16;
+}
+.media .caption{
+  max-width:720px;color:var(--dim);font-size:14px;line-height:1.55;
+  margin:12px 0 0;border-left:2px solid var(--line);padding-left:14px;
+}
+
 .band{padding:74px 0;border-top:1px solid var(--line);background:var(--bg2)}
 .band.alt{background:var(--bg)}
 .band.numbers{background:linear-gradient(180deg,var(--bg2),var(--bg))}

@@ -72,6 +72,34 @@
   </div>
 </section>
 
+<section class="band" id="watch">
+  <div class="wrap">
+    <h2>Watch it bind an adapter.</h2>
+    <p class="sub">
+      The real terminal, on a real machine. Name a model and HERMETIC finds the original
+      weights, runs Heretic over them if an adapter for that shape does not exist yet, binds
+      the adapter, and hands you a live model.
+    </p>
+    <div class="media">
+      <video class="hero-video" controls playsinline preload="metadata" poster="media/hermetic-demo-poster.png">
+        <source src="media/hermetic-demo.mp4" type="video/mp4">
+        Your browser cannot play this video.
+        <a href="media/hermetic-demo.mp4">Download the MP4 instead.</a>
+      </video>
+      <p class="caption">
+        <code>hermetic run 'qwen2.5:0.5b'</code> — the weights are found, the shape is read, the
+        adapter is bound, and the model is served.
+      </p>
+    </div>
+    <div class="media">
+      <img class="loop" src="media/hermetic-demo.gif" alt="An animated loop of the HERMETIC terminal binding a Heretic adapter to a local model" loading="lazy">
+      <p class="caption">
+        The same run as an animated loop, if you would rather not press play.
+      </p>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="runtimes">
   <div class="wrap">
     <h2>One terminal. Every runtime.</h2>

@@ -34,6 +34,11 @@ jobs:
           # in docs/ are the originals the cover is built from.
           cp docs/loaded.png _site/img/loaded.png
           cp docs/panel.png _site/img/panel.png
+          # The recorded terminal session: video, animated loop and poster.
+          mkdir -p _site/media
+          cp docs/media/hermetic-demo.mp4 _site/media/ 2>/dev/null || true
+          cp docs/media/hermetic-demo.gif _site/media/ 2>/dev/null || true
+          cp docs/media/hermetic-demo-poster.png _site/media/ 2>/dev/null || true
 
       - name: Build the social card
         run: |
